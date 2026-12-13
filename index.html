@@ -7,6 +7,7 @@
 :root{--d:#3d1f0a;--s:#e8c97a;--c:#f5e6c8;--b:#6b3a1f}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:15px monospace;background:linear-gradient(#3a7bbf,#7ec8d4 45%,#e8c97a);color:var(--d);min-height:100vh;padding:10px;display:flex;justify-content:center}
+body{flex-direction:column;align-items:center}.creator-footer{width:100%;max-width:520px;text-align:center;font-size:10px;line-height:1.6;margin:14px auto 4px;color:#3d1f0a;opacity:.85}
 .s{display:none;width:100%;max-width:520px;flex-direction:column;gap:10px}.s.on{display:flex}
 .p{background:var(--c);border:3px solid var(--d);box-shadow:4px 4px 0 var(--d);padding:10px;display:flex;flex-direction:column;gap:8px}
 h1{font:14px/1.7 'Press Start 2P',monospace;text-align:center;text-shadow:2px 2px var(--s);margin:16px 0 6px}
@@ -67,6 +68,7 @@ input,select{font:16px monospace;padding:7px;border:3px solid var(--d);backgroun
 <div class="row" style="align-items:stretch"><div class="p" style="flex:1"><b>MY GUESSES</b><div class="h" id="hm"></div></div><div class="p" style="flex:1"><b>THEIR GUESSES</b><div class="h" id="ht"></div></div></div>
 <div class="p" id="chat" style="display:none"><div class="h" id="cl"></div><div class="row"><input id="ci" style="flex:1" maxlength="120"><button onclick="sendC()">SEND</button></div></div>
 </section>
+<footer class="creator-footer">Created by Yacine Mchirky — 23-year-old Finance student passionate about math games and solving problems, currently looking for an internship ^^</footer>
 
 <script>
 const $=i=>document.getElementById(i);
