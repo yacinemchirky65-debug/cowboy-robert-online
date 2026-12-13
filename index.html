@@ -32,6 +32,7 @@ input,select{font:16px monospace;padding:7px;border:3px solid var(--d);backgroun
 .tutorial-card{width:100%;max-width:520px;max-height:90vh;overflow:auto}
 .tutorial-card p,.tutorial-card li{line-height:1.55;font-size:13px}.tutorial-card ul{padding-left:22px}.tutorial-card h1{margin-top:4px}
 .chat-title{font:9px 'Press Start 2P',monospace}
+.secret-display{font:16px 'Press Start 2P',monospace;letter-spacing:4px;text-align:center;color:var(--s);background:var(--d);padding:10px}
 </style></head><body>
 <div id="fl"></div><div id="ts"></div>
 <div id="ov"><div class="p" style="text-align:center;max-width:380px"><h1 id="ot"></h1><p id="ob"></p><div class="row"><button class="g" onclick="again()">REMATCH</button><button onclick="location.href=location.href.split('#')[0]">MENU</button></div></div></div>
@@ -54,8 +55,8 @@ input,select{font:16px monospace;padding:7px;border:3px solid var(--d);backgroun
 </div></div>
 
 <section class="s on" id="home"><h1>🤠 COWBOY ROBERT'S<br>BULLS &amp; COWS</h1>
-<div class="p"><button class="g" onclick="go('bot')">🤖 PLAY VS ROBERT</button><button onclick="go('host')">🌐 PLAY A FRIEND ONLINE</button>
-<button onclick="openTutorial()">📖 HOW TO PLAY</button>
+<div class="p"><button class="g" onclick="openTutorial()">📖 READ THE GAME TUTORIAL</button>
+<button onclick="go('bot')">🤖 PLAY VS ROBERT</button><button onclick="go('host')">🌐 PLAY A FRIEND ONLINE</button>
 <p>Online: you get a link, send it to a friend, they open it and you duel. No account, no install.</p></div></section>
 
 <section class="s" id="setup"><div class="p"><p>NAME</p><input id="nm" maxlength="14" value="Cowpoke"><p>AVATAR</p><div class="row" id="avs"></div>
@@ -84,13 +85,13 @@ input,select{font:16px monospace;padding:7px;border:3px solid var(--d);backgroun
 <option value="jazz">Jazz</option><option value="blues">Blues</option><option value="country" selected>Country</option><option value="techno">Techno</option><option value="off">No music</option>
 </select><button id="mute" onclick="toggleMute()">MUTE</button></div>
 <div id="tb"><div id="tf"></div></div>
-<div class="p"><div class="row"><span id="myav" style="font-size:26px"></span><b id="myn"></b></div><div class="row" id="gb"></div><div class="row pad" id="gp"></div><button class="g" id="fire" onclick="fire()">🔫 FIRE!</button><div class="game-actions"><button onclick="surrender()">🏳️ SURRENDER</button><button onclick="menu()">☰ MENU</button></div><p id="tn" style="text-align:center"></p></div>
+<div class="p"><div class="row"><span id="myav" style="font-size:26px"></span><b id="myn"></b></div><p>YOUR SECRET NUMBER</p><div class="secret-display" id="secretDisplay" aria-live="polite"></div><div class="row" id="gb"></div><div class="row pad" id="gp"></div><button class="g" id="fire" onclick="fire()">🔫 FIRE!</button><div class="game-actions"><button onclick="surrender()">🏳️ SURRENDER</button></div><p id="tn" style="text-align:center"></p></div>
 <div class="p"><p>SUSPECTS: tap = out, double tap = in</p><div class="row" id="su"></div></div>
 <div class="p"><p>POSITIONS: pick a digit, then tap a slot</p><div class="row" id="ps"></div><div class="row" id="tr"></div></div>
 <div class="row" style="align-items:stretch"><div class="p" style="flex:1"><b>MY GUESSES</b><div class="h" id="hm"></div></div><div class="p" style="flex:1"><b>THEIR GUESSES</b><div class="h" id="ht"></div></div></div>
 <div class="p" id="chat" style="display:none"><b class="chat-title">💬 MESSAGES</b><div class="h" id="cl" aria-live="polite"></div><div class="row"><input id="ci" style="flex:1" maxlength="120" placeholder="Write a message..." aria-label="Message to your opponent"><button onclick="sendC()">SEND</button></div></div>
 </section>
-<footer class="creator-footer">Created by Yacine Mchirky — 23-year-old Finance student passionate about math games and solving problems, currently looking for an internship ^^</footer>
+<footer class="creator-footer">Created by Yacine Mchirky — 23-year-old Finance student passionate about math games and solving problems, currently looking for an internship ^^<br>Email: <a href="mailto:yacinemchirky65@gmail.com">yacinemchirky65@gmail.com</a></footer>
 
 <script>
 const $=i=>document.getElementById(i);
@@ -166,7 +167,7 @@ function addH(id,g,r){const d=document.createElement('div');d.textContent=g.spli
 function flash(k,n){const f=$('fl');f.textContent=(k=='b'?'🐂 ':'🐄 ')+n+(k=='b'?' BULL':' COW')+(n>1?'S':'')+'!';f.style.color=k=='b'?'#e67e22':'#3498db';f.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.2)',offset:.3},{opacity:0,transform:'scale(1)'}],{duration:900});coin()}
 const fx=r=>{if(r.b)flash('b',r.b);else if(r.c)flash('c',r.c)};
 function common(){
- $('myav').textContent=M.av;$('myn').textContent=M.name;M.cur.length=0;M.over=false;M.turn=M.turn||'me';
+ $('myav').textContent=M.av;$('myn').textContent=M.name;$('secretDisplay').textContent=M.sec.split('').join(' ');M.cur.length=0;M.over=false;M.turn=M.turn||'me';
  pad('gb','gp',M.cur,idle);$('hm').innerHTML='';$('ht').innerHTML='';
  $('su').innerHTML='';for(let i=0;i<10;i++){const b=document.createElement('button');b.className='sd';b.textContent=i;let k=0,t;b.onclick=()=>{k++;clearTimeout(t);t=setTimeout(()=>{if(k>1)b.className='sd ok';else b.className=b.classList.contains('no')?'sd':'sd no';k=0},250)};$('su').appendChild(b)}
  $('ps').innerHTML='';for(let i=0;i<M.digits;i++){const d=document.createElement('div');d.className='pos';d.textContent='?';d.onclick=()=>{if(sel!=null){d.textContent=sel;sel=null;[...$('tr').children].forEach(x=>x.classList.remove('sel'))}else d.textContent='?'};$('ps').appendChild(d)}
@@ -199,14 +200,6 @@ function surrender(){
  if(M.mode=='bot')return showSurrender(false);
  if(conn)conn.send({t:'surrender',name:M.name});
  showSurrender(false,M.on);
-}
-function menu(){
- if(M.mode=='bot'&&M.started&&!M.over){
-  showSurrender(false);
-  return;
- }
- if(M.mode!='bot'&&conn)conn.send({t:'quit',name:M.name});
- clearInterval(musicTimer);location.href=location.href.split('#')[0];
 }
 function again(){
  if(M.mode=='bot'){$('ov').className='';return toSecret()}
