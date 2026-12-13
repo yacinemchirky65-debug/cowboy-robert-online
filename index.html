@@ -28,12 +28,34 @@ input,select{font:16px monospace;padding:7px;border:3px solid var(--d);backgroun
 #ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:70;padding:10px}#ov.on{display:flex}
 #ts{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--d);color:var(--s);padding:8px 12px;display:none;z-index:80}
 #tb{height:8px;background:var(--d)}#tf{height:100%;background:#27ae60;width:100%}
+#tutorial{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:90;padding:12px}#tutorial.on{display:flex}
+.tutorial-card{width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.tutorial-card p,.tutorial-card li{line-height:1.55;font-size:13px}.tutorial-card ul{padding-left:22px}.tutorial-card h1{margin-top:4px}
+.chat-title{font:9px 'Press Start 2P',monospace}
 </style></head><body>
 <div id="fl"></div><div id="ts"></div>
 <div id="ov"><div class="p" style="text-align:center;max-width:380px"><h1 id="ot"></h1><p id="ob"></p><div class="row"><button class="g" onclick="again()">REMATCH</button><button onclick="location.href=location.href.split('#')[0]">MENU</button></div></div></div>
+<div id="tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+<div class="p tutorial-card"><h1 id="tutorialTitle">HOW TO PLAY</h1>
+<p><b>Goal:</b> Find your opponent's secret number before they find yours.</p>
+<ul>
+<li>Choose a 3-, 4-, or 5-digit number with no repeated digits. The first digit cannot be zero.</li>
+<li>Build your guess with the number buttons, then press <b>FIRE!</b>.</li>
+<li><b>🐂 Bull</b> means a digit is correct and in the right position.</li>
+<li><b>🐄 Cow</b> means a digit is in the number but in the wrong position.</li>
+<li>For example, if the secret is 123 and you guess 152: 1 is a bull, 2 is a cow, and 5 scores nothing.</li>
+<li>A result of 0 bulls and 0 cows means none of the guessed digits are in the secret number.</li>
+</ul>
+<p><b>Helpful tools:</b> Mark digits that are not possible with a single tap. Double-tap to mark a digit as possible again. Use the position section to test where a selected digit could go.</p>
+<p><b>Robert:</b> Choose a number length and personality, then duel the computer. Robert narrows down possible numbers after every result.</p>
+<p><b>Online:</b> The host sends a link to a friend. Both players choose secret numbers and take turns. Each online turn has a 60-second timer. You can chat, rematch, surrender, or return to the menu.</p>
+<p><b>Important:</b> Online play is peer-to-peer. Both players' browser tabs must stay open and connected. Closing either tab or losing the connection ends the live game; GitHub Pages does not run a permanent game server.</p>
+<div class="row"><button class="g" onclick="closeTutorial()">GOT IT</button></div>
+</div></div>
 
 <section class="s on" id="home"><h1>🤠 COWBOY ROBERT'S<br>BULLS &amp; COWS</h1>
 <div class="p"><button class="g" onclick="go('bot')">🤖 PLAY VS ROBERT</button><button onclick="go('host')">🌐 PLAY A FRIEND ONLINE</button>
+<button onclick="openTutorial()">📖 HOW TO PLAY</button>
 <p>Online: you get a link, send it to a friend, they open it and you duel. No account, no install.</p></div></section>
 
 <section class="s" id="setup"><div class="p"><p>NAME</p><input id="nm" maxlength="14" value="Cowpoke"><p>AVATAR</p><div class="row" id="avs"></div>
@@ -66,7 +88,7 @@ input,select{font:16px monospace;padding:7px;border:3px solid var(--d);backgroun
 <div class="p"><p>SUSPECTS: tap = out, double tap = in</p><div class="row" id="su"></div></div>
 <div class="p"><p>POSITIONS: pick a digit, then tap a slot</p><div class="row" id="ps"></div><div class="row" id="tr"></div></div>
 <div class="row" style="align-items:stretch"><div class="p" style="flex:1"><b>MY GUESSES</b><div class="h" id="hm"></div></div><div class="p" style="flex:1"><b>THEIR GUESSES</b><div class="h" id="ht"></div></div></div>
-<div class="p" id="chat" style="display:none"><div class="h" id="cl"></div><div class="row"><input id="ci" style="flex:1" maxlength="120"><button onclick="sendC()">SEND</button></div></div>
+<div class="p" id="chat" style="display:none"><b class="chat-title">💬 MESSAGES</b><div class="h" id="cl" aria-live="polite"></div><div class="row"><input id="ci" style="flex:1" maxlength="120" placeholder="Write a message..." aria-label="Message to your opponent"><button onclick="sendC()">SEND</button></div></div>
 </section>
 <footer class="creator-footer">Created by Yacine Mchirky — 23-year-old Finance student passionate about math games and solving problems, currently looking for an internship ^^</footer>
 
@@ -116,6 +138,9 @@ function toggleMute(){
 }
 function toast(x){const t=$('ts');t.textContent=x;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
 function show(i){document.querySelectorAll('.s').forEach(s=>s.classList.remove('on'));$(i).classList.add('on')}
+function openTutorial(){$('tutorial').classList.add('on')}
+function closeTutorial(){$('tutorial').classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeTutorial()});
 
 // setup
 ['🤠','🦊','🐻','🐸','🦅','🐺','🐯','🤖'].forEach(a=>{const b=document.createElement('button');b.textContent=a;b.onclick=()=>{M.av=a;[...$('avs').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};if(a==M.av)b.className='sel';$('avs').appendChild(b)});
