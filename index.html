@@ -20,6 +20,8 @@ input,select{font:16px monospace;padding:7px;border:3px solid var(--d);backgroun
 .pos{width:42px;height:48px;background:#0003;border:2px dashed var(--b);display:flex;align-items:center;justify-content:center;font:14px 'Press Start 2P',monospace;cursor:pointer}
 .h{max-height:130px;overflow:auto;font-size:14px}.h div{padding:2px 4px;border-left:3px solid var(--b);margin-bottom:2px}
 .bub{background:#fff8;border:2px solid var(--d);padding:6px;flex:1;min-height:48px}
+.music-controls{display:flex;gap:5px;align-items:center}.music-controls select{font-size:12px;flex:1}.music-controls button{min-width:56px}
+.game-actions{display:flex;gap:5px}.game-actions button{flex:1}
 .fly{position:fixed;font-size:22px;z-index:50;pointer-events:none}
 #fl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:26px 'Press Start 2P',monospace;pointer-events:none;opacity:0;z-index:60;text-shadow:3px 3px #000}
 #ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:70;padding:10px}#ov.on{display:flex}
@@ -36,6 +38,9 @@ input,select{font:16px monospace;padding:7px;border:3px solid var(--d);backgroun
 <section class="s" id="setup"><div class="p"><p>NAME</p><input id="nm" maxlength="14" value="Cowpoke"><p>AVATAR</p><div class="row" id="avs"></div>
 <div id="dw"><p>DIGITS</p><div class="row" id="dgs"></div></div>
 <div id="mw"><p>ROBERT'S MOOD</p><select id="mood"><option value="friendly">Kid friendly</option><option value="sassy">Sassy</option><option value="competitive">Competitive</option><option value="rage">Full rage</option><option value="thinker">Thinker</option></select></div>
+<p>MUSIC</p><select id="musicSetup" onchange="setMusic(this.value)">
+<option value="jazz">Jazz</option><option value="blues">Blues</option><option value="country" selected>Country</option><option value="techno">Techno</option><option value="off">No music</option>
+</select>
 <button class="g" onclick="next()">NEXT</button></div></section>
 
 <section class="s" id="wait"><div class="p"><p id="wt">Send this link to your friend:</p><input id="lk" readonly onclick="this.select()"><button onclick="cp()">COPY LINK</button><p>Keep this page open until they join.</p></div></section>
@@ -52,8 +57,11 @@ input,select{font:16px monospace;padding:7px;border:3px solid var(--d);backgroun
 <polygon points="58,72 60,77 65,77 61,80 63,85 58,82 53,85 55,80 51,77 56,77" fill="#e8c97a"/></svg>
 <div class="bub" id="bub"></div></div></div>
 <div class="p" id="opp" style="display:none">🆚 <b id="on"></b></div>
+<div class="p music-controls"><label for="musicGame">🎵</label><select id="musicGame" onchange="setMusic(this.value)">
+<option value="jazz">Jazz</option><option value="blues">Blues</option><option value="country" selected>Country</option><option value="techno">Techno</option><option value="off">No music</option>
+</select><button id="mute" onclick="toggleMute()">MUTE</button></div>
 <div id="tb"><div id="tf"></div></div>
-<div class="p"><div class="row"><span id="myav" style="font-size:26px"></span><b id="myn"></b></div><div class="row" id="gb"></div><div class="row pad" id="gp"></div><button class="g" id="fire" onclick="fire()">🔫 FIRE!</button><p id="tn" style="text-align:center"></p></div>
+<div class="p"><div class="row"><span id="myav" style="font-size:26px"></span><b id="myn"></b></div><div class="row" id="gb"></div><div class="row pad" id="gp"></div><button class="g" id="fire" onclick="fire()">🔫 FIRE!</button><div class="game-actions"><button onclick="surrender()">🏳️ SURRENDER</button><button onclick="menu()">☰ MENU</button></div><p id="tn" style="text-align:center"></p></div>
 <div class="p"><p>SUSPECTS: tap = out, double tap = in</p><div class="row" id="su"></div></div>
 <div class="p"><p>POSITIONS: pick a digit, then tap a slot</p><div class="row" id="ps"></div><div class="row" id="tr"></div></div>
 <div class="row" style="align-items:stretch"><div class="p" style="flex:1"><b>MY GUESSES</b><div class="h" id="hm"></div></div><div class="p" style="flex:1"><b>THEIR GUESSES</b><div class="h" id="ht"></div></div></div>
@@ -62,20 +70,48 @@ input,select{font:16px monospace;padding:7px;border:3px solid var(--d);backgroun
 
 <script>
 const $=i=>document.getElementById(i);
-const M={digits:3,av:'🤠',sd:[],cur:[],mood:'friendly',mode:'',turn:'me',hd:0,ann:0};
-let peer,conn,kn=[],sel=null,A;
+const M={digits:3,av:'🤠',sd:[],cur:[],mood:'friendly',mode:'',turn:'me',hd:0,ann:0,music:'country'};
+let peer,conn,kn=[],sel=null,A,musicTimer=null,musicStep=0,musicMuted=false;
 const D={
 friendly:{s:["Howdy partner! Pick a number, let's duel!","Yeehaw! No repeats, no leading zero!"],b:["A bull! Right digit, right spot!","Great shot, cowpoke!"],c:["A cow! Right digit, wrong spot.","Close, you're on the trail!"],n:["None of those. Cross 'em off!","Zero! Useful info though."],w:["You got me! Yeehaw!","I tip my hat to ya!"],l:["Gotcha! Better luck next time.","My lasso never misses!"],t:["Hey, careful with the hat!","That tickles, partner!"],d:["I found a digit! *boogie*","Dance time, I know one of yours!"],i:["Take your time, no rush.","*whistles a tune*"]},
 sassy:{s:["You really think you can beat me?","Cute avatar. Won't help."],b:["A bull. Lucky. Don't get cocky.","Fine, one right. Big deal."],c:["A cow. Barely counts.","Close, if you squint."],n:["Nothing. Were you even trying?","Zero. Stunning."],w:["Fine, you win. Don't let it go to your head.","Ugh. Well played, I suppose."],l:["Called it. I always do.","Better luck next time, boo."],t:["Touch the hat again, I dare you.","Hands off, honey."],d:["I know a digit of yours. Watch me strut.","Victory strut activated."],i:["Sometime today would be nice.","*files nails*"]},
 competitive:{s:["Game on. I do not lose.","Strategy. Logic. Let's go."],b:["Bull noted. Recalibrating.","Good move. Still ahead of you."],c:["Cow logged. Model updated.","Partial hit. Not enough."],n:["Zero. Candidates narrowing.","Nothing. My tree grows."],w:["You beat me. Rematch. Now.","Well played. It won't happen twice."],l:["Expected outcome achieved.","Victory. Train harder."],t:["Do not break my focus.","Illegal play."],d:["Optimal hit. Dance protocol on.","Digit confirmed. Efficiency maximum."],i:["Every second I narrow your number.","Make the move."]},
 rage:{s:["IF YOU BEAT ME I FLIP THIS RANCH!","DON'T YOU DARE GUESS RIGHT!"],b:["A BULL?? HOW!!","I AM NOT UPSET. I AM SO UPSET."],c:["A COW. FINE. I DON'T CARE. I DO.","STOP GETTING COWS!!"],n:["NOTHING!! IN YOUR FACE!!","ZERO!! MY FORTRESS HOLDS!!"],w:["no. no no no. you got lucky.","i need a minute. rematch."],l:["I WON!! EAT DUST!!","VICTORY!! SWEET VICTORY!!"],t:["NOT THE HAT!!","WHO RAISED YOU?!"],d:["I GOT ONE!! WITNESS THE DANCE!!","YESYESYES, I KNOW A DIGIT!!"],i:["WHY AREN'T YOU GUESSING??","MY EYE IS TWITCHING. GUESS."]},
 thinker:{s:["This game is a metaphor for life.","Every guess is a question to the universe."],b:["A bull. Certainty, rare and beautiful.","Right place, right time. Isn't that all we want?"],c:["A cow. Right idea, wrong place. Like most plans.","Present but displaced, like a memory."],n:["Nothing. Yet absence is information.","Zero. A blank slate, a new beginning."],w:["You found it. It was always there.","Victory is just another beginning."],l:["I found your number. And a piece of myself.","Numbers don't lie. They reveal."],t:["The hat carries the weight of many trails.","You touched me. Are you real?"],d:["I deduced a digit. *dances quietly*","Knowledge acquired. Movement follows."],i:["What even is a number, really?","The number waits, patient."]}};
+const S={
+friendly:["That's okay, partner. Every trail has a turning point.","No shame in riding off for now. Yeehaw!"],
+sassy:["Already giving up? I hadn't even warmed up.","Bold strategy: lose with style. Didn't work."],
+competitive:["Surrender accepted. Consider the rematch your homework.","You withdrew. The result is official: I win."],
+rage:["YOU RAN AWAY?! I KNEW YOU COULDN'T HANDLE THIS!","SURRENDER?! WHERE ARE YOU GOING?!"],
+thinker:["Even surrender teaches us something. Probably how to surrender.","You left the trail before the trail left you."]
+};
 const E=h=>`<rect x="40" y="43" width="6" height="${h}" fill="#3d1f0a"/><rect x="54" y="43" width="6" height="${h}" fill="#3d1f0a"/>`,MU=`<rect x="39" y="53" width="22" height="3" fill="#5c3010"/>`;
 const F={n:E(5)+MU+`<rect x="44" y="58" width="12" height="2" fill="#c06040"/>`,h:E(4)+MU+`<rect x="43" y="58" width="14" height="5" fill="#c06040"/>`,m:E(3)+`<rect x="38" y="39" width="10" height="3" fill="#5c3010"/><rect x="52" y="39" width="10" height="3" fill="#5c3010"/>`+MU+`<rect x="44" y="59" width="12" height="3" fill="#8B0000"/>`,s:E(5)+MU+`<rect x="45" y="60" width="10" height="2" fill="#c06040"/><rect x="42" y="47" width="2" height="8" fill="#6699ff"/>`};
 function face(k){$('fc').innerHTML=F[k]}
 function say(k){const a=D[M.mood][k];$('bub').textContent=a[Math.floor(Math.random()*a.length)]}
 function tone(f,d=.1,t='square',v=.08,at=0){try{A=A||new AudioContext();const o=A.createOscillator(),g=A.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(A.destination);o.start(A.currentTime+at);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+at+d);o.stop(A.currentTime+at+d)}catch(e){}}
 const coin=()=>{tone(988,.1,'square',.1);tone(1319,.25,'square',.1,.09)},thud=()=>tone(90,.2,'sawtooth',.2),fan=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'square',.09,i*.1));
+function setMusic(mode){
+ M.music=mode||'off';
+ if($('musicSetup'))$('musicSetup').value=M.music;
+ if($('musicGame'))$('musicGame').value=M.music;
+ clearInterval(musicTimer);musicTimer=null;musicStep=0;
+ if(M.music=='off'||musicMuted)return;
+ try{A=A||new AudioContext();if(A.state=='suspended')A.resume()}catch(e){return}
+ const patterns={
+  jazz:{notes:[261.63,311.13,392,466.16,392,311.13,349.23,261.63],beat:280,type:'triangle',volume:.035},
+  blues:{notes:[196,233.08,261.63,311.13,261.63,233.08,174.61,196],beat:320,type:'sawtooth',volume:.025},
+  country:{notes:[261.63,329.63,392,329.63,293.66,392,440,392],beat:260,type:'square',volume:.025},
+  techno:{notes:[55,55,65.41,55,73.42,55,65.41,49],beat:180,type:'square',volume:.04}
+ };
+ const p=patterns[M.music];if(!p)return;
+ const play=()=>{if(musicMuted||M.music=='off')return;const f=p.notes[musicStep++%p.notes.length];tone(f,M.music=='techno'?0.09:0.22,p.type,p.volume)};
+ play();musicTimer=setInterval(play,p.beat);
+}
+function toggleMute(){
+ musicMuted=!musicMuted;$('mute').textContent=musicMuted?'PLAY':'MUTE';
+ if(musicMuted)clearInterval(musicTimer);else setMusic(M.music);
+}
 function toast(x){const t=$('ts');t.textContent=x;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
 function show(i){document.querySelectorAll('.s').forEach(s=>s.classList.remove('on'));$(i).classList.add('on')}
 
@@ -83,7 +119,7 @@ function show(i){document.querySelectorAll('.s').forEach(s=>s.classList.remove('
 ['🤠','🦊','🐻','🐸','🦅','🐺','🐯','🤖'].forEach(a=>{const b=document.createElement('button');b.textContent=a;b.onclick=()=>{M.av=a;[...$('avs').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};if(a==M.av)b.className='sel';$('avs').appendChild(b)});
 [3,4,5].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{M.digits=n;[...$('dgs').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};if(n==3)b.className='sel';$('dgs').appendChild(b)});
 function go(m){M.mode=m;show('setup');$('dw').style.display=m=='join'?'none':'';$('mw').style.display=m=='bot'?'':'none'}
-function next(){M.name=$('nm').value.trim()||'Cowpoke';M.mood=$('mood').value;if(M.mode=='bot')toSecret();else if(M.mode=='host')createRoom();else joinRoom()}
+function next(){M.name=$('nm').value.trim()||'Cowpoke';M.mood=$('mood').value;if($('musicSetup'))setMusic($('musicSetup').value);if(M.mode=='bot')toSecret();else if(M.mode=='host')createRoom();else joinRoom()}
 
 // number pad
 function pad(bx,pd,arr,after){
@@ -121,6 +157,30 @@ function end(win){
  $('ot').textContent=win?'🎉 YOU WIN!':'🤠 YOU LOSE';
  $('ob').textContent=win?"Their number was "+their+". You needed "+n+" guesses.":"Your number was "+M.sec+".";
  setTimeout(()=>$('ov').className='on',900)}
+function showSurrender(win,opponentName){
+ M.over=true;clearInterval(M.tm);clearTimeout(M.it);win?fan():thud();
+ if(M.mode=='bot'){
+  face(win?'s':'h');
+  const taunts=S[M.mood]||S.friendly;$('bub').textContent=taunts[Math.floor(Math.random()*taunts.length)];
+ }
+ $('ot').textContent=win?'🎉 YOU WIN!':'🏳️ YOU SURRENDERED';
+ $('ob').textContent=win?(opponentName||'Your opponent')+' surrendered. Robert holds his tongue... for once.':(M.mode=='bot'?'Robert knew your number was '+M.sec+'.':'You gave this round to '+(opponentName||'your opponent')+'.');
+ $('ov').className='on';
+}
+function surrender(){
+ if(M.over)return;
+ if(M.mode=='bot')return showSurrender(false);
+ if(conn)conn.send({t:'surrender',name:M.name});
+ showSurrender(false,M.on);
+}
+function menu(){
+ if(M.mode=='bot'&&M.started&&!M.over){
+  showSurrender(false);
+  return;
+ }
+ if(M.mode!='bot'&&conn)conn.send({t:'quit',name:M.name});
+ clearInterval(musicTimer);location.href=location.href.split('#')[0];
+}
 function again(){
  if(M.mode=='bot'){$('ov').className='';return toSecret()}
  M.myAgain=true;conn.send({t:'again'});$('ob').textContent='Waiting for your friend...';if(M.oAgain)reset()}
@@ -128,7 +188,7 @@ function reset(){M.myAgain=M.oAgain=M.ready=M.oppReady=false;$('ov').className='
 
 // vs Robert
 function startBot(){
- M.rob=gen();kn=all();M.hd=0;M.ann=0;M.turn='me';show('game');
+ M.started=true;M.rob=gen();kn=all();M.hd=0;M.ann=0;M.turn='me';show('game');
  $('bot').style.display='';$('opp').style.display='none';$('chat').style.display='none';$('tb').style.display='none';
  common();$('hat').style.display='';face('n');say('s');ui();idle()}
 function botRound(g){
@@ -173,6 +233,8 @@ function onMsg(m){
  if(m.t=='r'){addH('hm',m.g,m);M.last=m.g;fx(m);if(m.b==M.digits)end(true);else{M.turn='them';startTimer();ui()}}
  if(m.t=='skip'){M.turn='me';startTimer();ui()}
  if(m.t=='c')chatAdd(M.on+': '+m.x);
+ if(m.t=='surrender')showSurrender(true,m.name||M.on);
+ if(m.t=='quit'){M.over=true;clearInterval(M.tm);$('ot').textContent='Friend left';$('ob').textContent=(m.name||'Your opponent')+' returned to the menu.';$('ov').className='on'}
  if(m.t=='again'){M.oAgain=true;if(M.myAgain)reset()}}
 function startOnline(){
  M.started=true;M.turn=M.mode=='host'?'me':'them';show('game');
