@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cowboy Robert's Bulls & Cows</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--d:#3d1f0a;--s:#e8c97a;--c:#f5e6c8;--b:#6b3a1f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px monospace;background:linear-gradient(#3a7bbf,#7ec8d4 45%,#e8c97a);color:var(--d);min-height:100vh;padding:10px;display:flex;justify-content:center}
+.s{display:none;width:100%;max-width:520px;flex-direction:column;gap:10px}.s.on{display:flex}
+.p{background:var(--c);border:3px solid var(--d);box-shadow:4px 4px 0 var(--d);padding:10px;display:flex;flex-direction:column;gap:8px}
+h1{font:14px/1.7 'Press Start 2P',monospace;text-align:center;text-shadow:2px 2px var(--s);margin:16px 0 6px}
+button{font:9px 'Press Start 2P',monospace;background:var(--b);color:var(--s);border:3px solid var(--d);padding:9px;cursor:pointer}
+button:disabled{opacity:.35}button.g{background:#27ae60;color:#fff}button.sel{outline:3px solid #c0392b}
+input,select{font:16px monospace;padding:7px;border:3px solid var(--d);background:var(--d);color:var(--s);width:100%}
+.row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center}
+.dg{width:42px;height:50px;background:var(--d);color:var(--s);display:flex;align-items:center;justify-content:center;font:16px 'Press Start 2P',monospace;cursor:pointer}
+.pad button{width:42px;height:38px}
+.sd{width:32px;height:32px;padding:0}.sd.no{text-decoration:line-through;opacity:.35}.sd.ok{background:#27ae60;color:#fff}
+.pos{width:42px;height:48px;background:#0003;border:2px dashed var(--b);display:flex;align-items:center;justify-content:center;font:14px 'Press Start 2P',monospace;cursor:pointer}
+.h{max-height:130px;overflow:auto;font-size:14px}.h div{padding:2px 4px;border-left:3px solid var(--b);margin-bottom:2px}
+.bub{background:#fff8;border:2px solid var(--d);padding:6px;flex:1;min-height:48px}
+.fly{position:fixed;font-size:22px;z-index:50;pointer-events:none}
+#fl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:26px 'Press Start 2P',monospace;pointer-events:none;opacity:0;z-index:60;text-shadow:3px 3px #000}
+#ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:70;padding:10px}#ov.on{display:flex}
+#ts{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--d);color:var(--s);padding:8px 12px;display:none;z-index:80}
+#tb{height:8px;background:var(--d)}#tf{height:100%;background:#27ae60;width:100%}
+</style></head><body>
+<div id="fl"></div><div id="ts"></div>
+<div id="ov"><div class="p" style="text-align:center;max-width:380px"><h1 id="ot"></h1><p id="ob"></p><div class="row"><button class="g" onclick="again()">REMATCH</button><button onclick="location.href=location.href.split('#')[0]">MENU</button></div></div></div>
+
+<section class="s on" id="home"><h1>🤠 COWBOY ROBERT'S<br>BULLS &amp; COWS</h1>
+<div class="p"><button class="g" onclick="go('bot')">🤖 PLAY VS ROBERT</button><button onclick="go('host')">🌐 PLAY A FRIEND ONLINE</button>
+<p>Online: you get a link, send it to a friend, they open it and you duel. No account, no install.</p></div></section>
+
+<section class="s" id="setup"><div class="p"><p>NAME</p><input id="nm" maxlength="14" value="Cowpoke"><p>AVATAR</p><div class="row" id="avs"></div>
+<div id="dw"><p>DIGITS</p><div class="row" id="dgs"></div></div>
+<div id="mw"><p>ROBERT'S MOOD</p><select id="mood"><option value="friendly">Kid friendly</option><option value="sassy">Sassy</option><option value="competitive">Competitive</option><option value="rage">Full rage</option><option value="thinker">Thinker</option></select></div>
+<button class="g" onclick="next()">NEXT</button></div></section>
+
+<section class="s" id="wait"><div class="p"><p id="wt">Send this link to your friend:</p><input id="lk" readonly onclick="this.select()"><button onclick="cp()">COPY LINK</button><p>Keep this page open until they join.</p></div></section>
+
+<section class="s" id="secret"><div class="p"><p>🔐 PICK YOUR SECRET NUMBER</p><div class="row" id="sb"></div><div class="row pad" id="sp"></div><button class="g" id="lock" disabled onclick="lockIt()">LOCK IT IN</button><p id="sm"></p></div></section>
+
+<section class="s" id="game">
+<div class="p" id="bot"><div class="row" style="flex-wrap:nowrap">
+<svg id="rob" viewBox="0 0 100 120" width="110" style="cursor:pointer;flex-shrink:0">
+<rect x="30" y="62" width="40" height="38" fill="#8B4513"/><rect x="22" y="66" width="10" height="22" fill="#8B4513"/><rect x="68" y="66" width="10" height="22" fill="#8B4513"/>
+<rect x="32" y="100" width="15" height="14" fill="#2c4a8a"/><rect x="53" y="100" width="15" height="14" fill="#2c4a8a"/><rect x="29" y="113" width="20" height="7" fill="#3d1f0a"/><rect x="51" y="113" width="20" height="7" fill="#3d1f0a"/>
+<rect x="34" y="34" width="32" height="30" fill="#e8c490"/><g id="fc"></g>
+<g id="hat"><rect x="22" y="30" width="56" height="6" fill="#3d1f0a"/><rect x="32" y="10" width="36" height="22" fill="#3d1f0a"/><rect x="32" y="26" width="36" height="4" fill="#c4a24a"/></g>
+<polygon points="58,72 60,77 65,77 61,80 63,85 58,82 53,85 55,80 51,77 56,77" fill="#e8c97a"/></svg>
+<div class="bub" id="bub"></div></div></div>
+<div class="p" id="opp" style="display:none">🆚 <b id="on"></b></div>
+<div id="tb"><div id="tf"></div></div>
+<div class="p"><div class="row"><span id="myav" style="font-size:26px"></span><b id="myn"></b></div><div class="row" id="gb"></div><div class="row pad" id="gp"></div><button class="g" id="fire" onclick="fire()">🔫 FIRE!</button><p id="tn" style="text-align:center"></p></div>
+<div class="p"><p>SUSPECTS: tap = out, double tap = in</p><div class="row" id="su"></div></div>
+<div class="p"><p>POSITIONS: pick a digit, then tap a slot</p><div class="row" id="ps"></div><div class="row" id="tr"></div></div>
+<div class="row" style="align-items:stretch"><div class="p" style="flex:1"><b>MY GUESSES</b><div class="h" id="hm"></div></div><div class="p" style="flex:1"><b>THEIR GUESSES</b><div class="h" id="ht"></div></div></div>
+<div class="p" id="chat" style="display:none"><div class="h" id="cl"></div><div class="row"><input id="ci" style="flex:1" maxlength="120"><button onclick="sendC()">SEND</button></div></div>
+</section>
+
+<script>
+const $=i=>document.getElementById(i);
+const M={digits:3,av:'🤠',sd:[],cur:[],mood:'friendly',mode:'',turn:'me',hd:0,ann:0};
+let peer,conn,kn=[],sel=null,A;
+const D={
+friendly:{s:["Howdy partner! Pick a number, let's duel!","Yeehaw! No repeats, no leading zero!"],b:["A bull! Right digit, right spot!","Great shot, cowpoke!"],c:["A cow! Right digit, wrong spot.","Close, you're on the trail!"],n:["None of those. Cross 'em off!","Zero! Useful info though."],w:["You got me! Yeehaw!","I tip my hat to ya!"],l:["Gotcha! Better luck next time.","My lasso never misses!"],t:["Hey, careful with the hat!","That tickles, partner!"],d:["I found a digit! *boogie*","Dance time, I know one of yours!"],i:["Take your time, no rush.","*whistles a tune*"]},
+sassy:{s:["You really think you can beat me?","Cute avatar. Won't help."],b:["A bull. Lucky. Don't get cocky.","Fine, one right. Big deal."],c:["A cow. Barely counts.","Close, if you squint."],n:["Nothing. Were you even trying?","Zero. Stunning."],w:["Fine, you win. Don't let it go to your head.","Ugh. Well played, I suppose."],l:["Called it. I always do.","Better luck next time, boo."],t:["Touch the hat again, I dare you.","Hands off, honey."],d:["I know a digit of yours. Watch me strut.","Victory strut activated."],i:["Sometime today would be nice.","*files nails*"]},
+competitive:{s:["Game on. I do not lose.","Strategy. Logic. Let's go."],b:["Bull noted. Recalibrating.","Good move. Still ahead of you."],c:["Cow logged. Model updated.","Partial hit. Not enough."],n:["Zero. Candidates narrowing.","Nothing. My tree grows."],w:["You beat me. Rematch. Now.","Well played. It won't happen twice."],l:["Expected outcome achieved.","Victory. Train harder."],t:["Do not break my focus.","Illegal play."],d:["Optimal hit. Dance protocol on.","Digit confirmed. Efficiency maximum."],i:["Every second I narrow your number.","Make the move."]},
+rage:{s:["IF YOU BEAT ME I FLIP THIS RANCH!","DON'T YOU DARE GUESS RIGHT!"],b:["A BULL?? HOW!!","I AM NOT UPSET. I AM SO UPSET."],c:["A COW. FINE. I DON'T CARE. I DO.","STOP GETTING COWS!!"],n:["NOTHING!! IN YOUR FACE!!","ZERO!! MY FORTRESS HOLDS!!"],w:["no. no no no. you got lucky.","i need a minute. rematch."],l:["I WON!! EAT DUST!!","VICTORY!! SWEET VICTORY!!"],t:["NOT THE HAT!!","WHO RAISED YOU?!"],d:["I GOT ONE!! WITNESS THE DANCE!!","YESYESYES, I KNOW A DIGIT!!"],i:["WHY AREN'T YOU GUESSING??","MY EYE IS TWITCHING. GUESS."]},
+thinker:{s:["This game is a metaphor for life.","Every guess is a question to the universe."],b:["A bull. Certainty, rare and beautiful.","Right place, right time. Isn't that all we want?"],c:["A cow. Right idea, wrong place. Like most plans.","Present but displaced, like a memory."],n:["Nothing. Yet absence is information.","Zero. A blank slate, a new beginning."],w:["You found it. It was always there.","Victory is just another beginning."],l:["I found your number. And a piece of myself.","Numbers don't lie. They reveal."],t:["The hat carries the weight of many trails.","You touched me. Are you real?"],d:["I deduced a digit. *dances quietly*","Knowledge acquired. Movement follows."],i:["What even is a number, really?","The number waits, patient."]}};
+const E=h=>`<rect x="40" y="43" width="6" height="${h}" fill="#3d1f0a"/><rect x="54" y="43" width="6" height="${h}" fill="#3d1f0a"/>`,MU=`<rect x="39" y="53" width="22" height="3" fill="#5c3010"/>`;
+const F={n:E(5)+MU+`<rect x="44" y="58" width="12" height="2" fill="#c06040"/>`,h:E(4)+MU+`<rect x="43" y="58" width="14" height="5" fill="#c06040"/>`,m:E(3)+`<rect x="38" y="39" width="10" height="3" fill="#5c3010"/><rect x="52" y="39" width="10" height="3" fill="#5c3010"/>`+MU+`<rect x="44" y="59" width="12" height="3" fill="#8B0000"/>`,s:E(5)+MU+`<rect x="45" y="60" width="10" height="2" fill="#c06040"/><rect x="42" y="47" width="2" height="8" fill="#6699ff"/>`};
+function face(k){$('fc').innerHTML=F[k]}
+function say(k){const a=D[M.mood][k];$('bub').textContent=a[Math.floor(Math.random()*a.length)]}
+function tone(f,d=.1,t='square',v=.08,at=0){try{A=A||new AudioContext();const o=A.createOscillator(),g=A.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(A.destination);o.start(A.currentTime+at);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+at+d);o.stop(A.currentTime+at+d)}catch(e){}}
+const coin=()=>{tone(988,.1,'square',.1);tone(1319,.25,'square',.1,.09)},thud=()=>tone(90,.2,'sawtooth',.2),fan=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'square',.09,i*.1));
+function toast(x){const t=$('ts');t.textContent=x;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
+function show(i){document.querySelectorAll('.s').forEach(s=>s.classList.remove('on'));$(i).classList.add('on')}
+
+// setup
+['🤠','🦊','🐻','🐸','🦅','🐺','🐯','🤖'].forEach(a=>{const b=document.createElement('button');b.textContent=a;b.onclick=()=>{M.av=a;[...$('avs').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};if(a==M.av)b.className='sel';$('avs').appendChild(b)});
+[3,4,5].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{M.digits=n;[...$('dgs').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};if(n==3)b.className='sel';$('dgs').appendChild(b)});
+function go(m){M.mode=m;show('setup');$('dw').style.display=m=='join'?'none':'';$('mw').style.display=m=='bot'?'':'none'}
+function next(){M.name=$('nm').value.trim()||'Cowpoke';M.mood=$('mood').value;if(M.mode=='bot')toSecret();else if(M.mode=='host')createRoom();else joinRoom()}
+
+// number pad
+function pad(bx,pd,arr,after){
+ function r(){const box=$(bx),p=$(pd);box.innerHTML='';p.innerHTML='';
+  for(let i=0;i<M.digits;i++){const d=document.createElement('div');d.className='dg';d.textContent=arr[i]??'?';d.onclick=()=>{arr.splice(i,1);r();after&&after()};box.appendChild(d)}
+  for(let n=0;n<10;n++){const b=document.createElement('button');b.textContent=n;b.disabled=arr.includes(String(n))||(!arr.length&&!n)||arr.length>=M.digits;b.onclick=()=>{arr.push(String(n));tone(440,.05);r();after&&after()};p.appendChild(b)}
+  const x=document.createElement('button');x.textContent='⌫';x.onclick=()=>{arr.pop();r();after&&after()};p.appendChild(x)}
+ r();return r}
+function toSecret(){M.sd.length=0;show('secret');$('lock').disabled=true;$('sm').textContent='';pad('sb','sp',M.sd,()=>{$('lock').disabled=M.sd.length!=M.digits})}
+function lockIt(){M.sec=M.sd.join('');if(M.mode=='bot')return startBot();M.ready=true;$('lock').disabled=true;$('sm').textContent='Waiting for your friend...';conn.send({t:'ready'});if(M.oppReady)startOnline()}
+
+// game helpers
+function ev(g,s){let b=0,c=0;for(let i=0;i<g.length;i++){if(g[i]==s[i])b++;else if(s.includes(g[i]))c++}return{b,c}}
+function gen(){const d=[0,1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5);if(d[0]==0){const i=d.findIndex(x=>x);[d[0],d[i]]=[d[i],d[0]]}return d.slice(0,M.digits).join('')}
+function all(){const r=[];(function f(s,u){if(s.length==M.digits){r.push(s);return}for(let i=0;i<10;i++){if(!u[i]&&!(s==''&&i==0)){u[i]=1;f(s+i,u);u[i]=0}}})('',[]);return r}
+function addH(id,g,r){const d=document.createElement('div');d.textContent=g.split('').join(' ')+'   🐂'+r.b+' 🐄'+r.c;$(id).appendChild(d);$(id).scrollTop=1e5}
+function flash(k,n){const f=$('fl');f.textContent=(k=='b'?'🐂 ':'🐄 ')+n+(k=='b'?' BULL':' COW')+(n>1?'S':'')+'!';f.style.color=k=='b'?'#e67e22':'#3498db';f.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.2)',offset:.3},{opacity:0,transform:'scale(1)'}],{duration:900});coin()}
+const fx=r=>{if(r.b)flash('b',r.b);else if(r.c)flash('c',r.c)};
+function common(){
+ $('myav').textContent=M.av;$('myn').textContent=M.name;M.cur.length=0;M.over=false;M.turn=M.turn||'me';
+ pad('gb','gp',M.cur,idle);$('hm').innerHTML='';$('ht').innerHTML='';
+ $('su').innerHTML='';for(let i=0;i<10;i++){const b=document.createElement('button');b.className='sd';b.textContent=i;let k=0,t;b.onclick=()=>{k++;clearTimeout(t);t=setTimeout(()=>{if(k>1)b.className='sd ok';else b.className=b.classList.contains('no')?'sd':'sd no';k=0},250)};$('su').appendChild(b)}
+ $('ps').innerHTML='';for(let i=0;i<M.digits;i++){const d=document.createElement('div');d.className='pos';d.textContent='?';d.onclick=()=>{if(sel!=null){d.textContent=sel;sel=null;[...$('tr').children].forEach(x=>x.classList.remove('sel'))}else d.textContent='?'};$('ps').appendChild(d)}
+ $('tr').innerHTML='';for(let i=0;i<10;i++){const b=document.createElement('button');b.className='sd';b.textContent=i;b.onclick=()=>{sel=i;[...$('tr').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};$('tr').appendChild(b)}}
+function fire(){
+ if(M.cur.length!=M.digits||M.over)return;if(M.mode!='bot'&&M.turn!='me')return;
+ const g=M.cur.join('');M.cur.length=0;pad('gb','gp',M.cur,idle);
+ if(M.mode=='bot')return botRound(g);
+ conn.send({t:'g',g});M.turn='wait';ui()}
+function ui(){$('fire').disabled=M.mode!='bot'&&M.turn!='me';$('tn').textContent=M.mode=='bot'?'':(M.turn=='me'?'YOUR TURN':'THEIR TURN')}
+function end(win){
+ M.over=true;clearInterval(M.tm);clearTimeout(M.it);win?fan():thud();
+ if(M.mode=='bot'){face(win?'s':'h');say(win?'w':'l')}
+ const n=$('hm').children.length,their=M.mode=='bot'?M.rob:M.last;
+ $('ot').textContent=win?'🎉 YOU WIN!':'🤠 YOU LOSE';
+ $('ob').textContent=win?"Their number was "+their+". You needed "+n+" guesses.":"Your number was "+M.sec+".";
+ setTimeout(()=>$('ov').className='on',900)}
+function again(){
+ if(M.mode=='bot'){$('ov').className='';return toSecret()}
+ M.myAgain=true;conn.send({t:'again'});$('ob').textContent='Waiting for your friend...';if(M.oAgain)reset()}
+function reset(){M.myAgain=M.oAgain=M.ready=M.oppReady=false;$('ov').className='';toSecret()}
+
+// vs Robert
+function startBot(){
+ M.rob=gen();kn=all();M.hd=0;M.ann=0;M.turn='me';show('game');
+ $('bot').style.display='';$('opp').style.display='none';$('chat').style.display='none';$('tb').style.display='none';
+ common();$('hat').style.display='';face('n');say('s');ui();idle()}
+function botRound(g){
+ const r=ev(g,M.rob);addH('hm',g,r);fx(r);if(r.b==M.digits)return end(true);
+ say(r.b?'b':r.c?'c':'n');face(r.b?'s':'h');
+ setTimeout(()=>{if(M.over)return;
+  const g2=kn[Math.floor(Math.random()*Math.min(4,kn.length))],r2=ev(g2,M.sec);
+  kn=kn.filter(x=>{const q=ev(g2,x);return q.b==r2.b&&q.c==r2.c});addH('ht',g2,r2);
+  if(r2.b==M.digits)return end(false);
+  if(r2.b||r2.c){say('d');face('h');$('rob').animate([{transform:'rotate(-8deg)'},{transform:'rotate(8deg)'},{transform:'none'}],{duration:300,iterations:4})}},1400)}
+function idle(){clearTimeout(M.it);M.it=setTimeout(()=>{if(M.mode=='bot'&&!M.over){say('i');$('rob').animate([{transform:'translateY(0)'},{transform:'translateY(-14px)'},{transform:'none'}],{duration:500})}idle()},9000)}
+function throwAt(e){
+ const a=$('rob').getBoundingClientRect(),b=$('myav').getBoundingClientRect(),d=document.createElement('div');
+ d.className='fly';d.textContent=e;document.body.appendChild(d);
+ d.animate([{left:a.left+'px',top:a.top+'px'},{left:b.left+'px',top:b.top+'px'}],{duration:600}).onfinish=()=>{d.remove();thud();$('myav').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250})}}
+$('rob').onclick=e=>{
+ if(M.mode!='bot'||M.over)return;const r=e.currentTarget.getBoundingClientRect(),y=(e.clientY-r.top)/r.height;
+ M.ann++;tone(220,.1);say('t');face('m');
+ if(y<.3){M.hd++;$('hat').style.display='none';thud();clearTimeout(M.ht);if(M.hd<3)M.ht=setTimeout(()=>$('hat').style.display='',3500)}
+ if(M.ann%4==0)throwAt(M.ann%8?'🪨':'🏹');
+ setTimeout(()=>face('n'),1500)};
+
+// online
+function wire(c){
+ const hi=()=>{if(M.mode=='join')c.send({t:'hi',name:M.name,av:M.av})};
+ c.open?hi():c.on('open',hi);c.on('data',onMsg);
+ c.on('close',()=>{if(M.started&&!M.over){M.over=true;clearInterval(M.tm);$('ot').textContent='Friend left';$('ob').textContent='They closed the game.';$('ov').className='on'}})}
+function mk(){if(typeof Peer=='undefined'){toast('Online mode could not load');return null}const p=new Peer();p.on('error',e=>toast('Connection problem: '+e.type));return p}
+function createRoom(){
+ show('wait');$('lk').value='Creating link...';peer=mk();if(!peer)return;
+ peer.on('open',id=>{$('lk').value=location.href.split('#')[0]+'#'+id});
+ peer.on('connection',c=>{if(conn){c.close();return}conn=c;wire(c)})}
+function joinRoom(){
+ show('wait');$('wt').textContent='Connecting to your friend...';$('lk').style.display='none';peer=mk();if(!peer)return;
+ peer.on('open',()=>{conn=peer.connect(M.room);wire(conn)})}
+function cp(){$('lk').select();navigator.clipboard?navigator.clipboard.writeText($('lk').value):document.execCommand('copy');toast('Link copied')}
+function onMsg(m){
+ if(m.t=='hi'){M.on=m.name;M.oav=m.av;conn.send({t:'cfg',name:M.name,av:M.av,digits:M.digits});toSecret()}
+ if(m.t=='cfg'){M.on=m.name;M.oav=m.av;M.digits=m.digits;toSecret()}
+ if(m.t=='ready'){M.oppReady=true;if(M.ready)startOnline()}
+ if(m.t=='g'){const r=ev(m.g,M.sec);conn.send({t:'r',g:m.g,b:r.b,c:r.c});addH('ht',m.g,r);if(r.b==M.digits)end(false);else{M.turn='me';startTimer();ui()}}
+ if(m.t=='r'){addH('hm',m.g,m);M.last=m.g;fx(m);if(m.b==M.digits)end(true);else{M.turn='them';startTimer();ui()}}
+ if(m.t=='skip'){M.turn='me';startTimer();ui()}
+ if(m.t=='c')chatAdd(M.on+': '+m.x);
+ if(m.t=='again'){M.oAgain=true;if(M.myAgain)reset()}}
+function startOnline(){
+ M.started=true;M.turn=M.mode=='host'?'me':'them';show('game');
+ $('bot').style.display='none';$('opp').style.display='';$('on').textContent=M.oav+' '+M.on;$('chat').style.display='';$('tb').style.display='';
+ common();$('cl').innerHTML='';startTimer();ui()}
+function startTimer(){
+ clearInterval(M.tm);M.t=60;$('tf').style.width='100%';
+ M.tm=setInterval(()=>{M.t--;$('tf').style.width=M.t/.6+'%';
+  if(M.t<=0){clearInterval(M.tm);if(M.turn=='me'){conn.send({t:'skip'});M.turn='them';toast('Time is up, turn passed');startTimer();ui()}}},1000)}
+function chatAdd(x){const d=document.createElement('div');d.textContent=x;$('cl').appendChild(d);$('cl').scrollTop=1e5}
+function sendC(){const x=$('ci').value.trim();if(!x||!conn)return;conn.send({t:'c',x});chatAdd('You: '+x);$('ci').value=''}
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&document.activeElement.id=='ci')sendC()});
+if(location.hash.length>1){M.room=location.hash.slice(1);go('join')}
+</script></body></html>
