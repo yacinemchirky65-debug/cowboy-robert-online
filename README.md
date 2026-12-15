@@ -9,4 +9,4 @@ Online play: a Node.js and Socket.io server handles matchmaking, private rooms, 
 Interface: a one-screen-at-a-time flow, day and night themes, touch support for phones, and tools for tracking suspected digits and known positions.
 Audio and language: all sound and music is generated in code with the Web Audio API. The standalone version adds eight interface languages and five music styles.
 
-Stack: HTML, CSS, JavaScript, SVG, Web Audio API, Node.js, Express, Socket.io
+Stack: HTML, CSS, JavaScript, SVG, Web Audio API
